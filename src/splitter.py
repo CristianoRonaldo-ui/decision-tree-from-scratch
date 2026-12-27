@@ -24,3 +24,23 @@ def gini_gain(parent, left, right):
     left_weight = len(left) / len(parent)
     right_weight = len(right) / len(parent)
     return gini(parent) - left_weight * gini(left) - right_weight * gini(right)
+
+
+def find_best_split(features, labels):
+    """Return (feature_index, threshold, gain), or None if nothing helps."""
+    best_split = None
+    best_gain = 0.0
+
+    for feature_index in range(len(features[0])):
+        values = sorted({row[feature_index] for row in features})
+        for low, high in zip(values, values[1:]):
+            threshold = (low + high) / 2
+            _, left, _, right = split_dataset(
+                features, labels, feature_index, threshold
+            )
+            gain = gini_gain(labels, left, right)
+            if gain > best_gain:
+                best_gain = gain
+                best_split = (feature_index, threshold, gain)
+
+    return best_split

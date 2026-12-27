@@ -43,3 +43,22 @@ def predict_one(node, row):
 def predict(tree, features):
     """Return one predicted label for each row."""
     return [predict_one(tree, row) for row in features]
+
+
+def format_tree(node, feature_names, indent=""):
+    """Return the tree as readable if/else rules."""
+    if "prediction" in node:
+        label = node["prediction"]
+        return f"{indent}predict {label}"
+
+    name = feature_names[node["feature_index"]]
+    threshold = node["threshold"]
+    deeper = indent + "    "
+    return "\n".join(
+        [
+            f"{indent}if {name} <= {threshold:g}:",
+            format_tree(node["left"], feature_names, deeper),
+            f"{indent}else:",
+            format_tree(node["right"], feature_names, deeper),
+        ]
+    )

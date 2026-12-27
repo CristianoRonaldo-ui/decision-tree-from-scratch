@@ -28,3 +28,18 @@ def build_tree(features, labels, max_depth, depth=0):
         "left": build_tree(left_features, left_labels, max_depth, depth + 1),
         "right": build_tree(right_features, right_labels, max_depth, depth + 1),
     }
+
+
+def predict_one(node, row):
+    """Follow the questions down to a leaf and return its label."""
+    if "prediction" in node:
+        return node["prediction"]
+
+    if row[node["feature_index"]] <= node["threshold"]:
+        return predict_one(node["left"], row)
+    return predict_one(node["right"], row)
+
+
+def predict(tree, features):
+    """Return one predicted label for each row."""
+    return [predict_one(tree, row) for row in features]
